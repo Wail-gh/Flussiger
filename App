@@ -1,0 +1,3338 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>flüssiger — مدرب النطق الألماني</title>
+  <style>
+    /* ==========================================================================
+       1. المتغيرات اللونية وإعادة الضبط + هيكل App-Shell المرن للهاتف
+       ========================================================================== */
+    :root {
+      --bg-body: #0b1120;
+      --bg-panel: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-alt: #162032;
+      --bg-input: #0b1120;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* ألوان المراحل */
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+
+      --radius-xl: 20px;
+      --radius-lg: 15px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+
+      /* متغيرات ديناميكية لتفادي شريط العنوان السفلي في متصفحات الهاتف */
+      --app-h: 100dvh;
+      --extra-bottom-pad: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* الحاوية الجذرية App-Shell: تمنع اختفاء الشريط السفلي خلف شريط المتصفح */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: var(--app-h, 100dvh);
+      max-height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-body);
+    }
+
+    /* ==========================================================================
+       2. الرأس العلوي المعتم (Opaque Fixed Header inside Flex)
+       ========================================================================== */
+    .app-header {
+      flex-shrink: 0;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 30;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue), var(--emerald));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--blue-bg);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .wakelock-badge {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background-color: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .wakelock-badge.active {
+      display: inline-flex;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-add-main {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background-color: var(--emerald-bg);
+      color: var(--emerald);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-add-main:active { transform: scale(0.96); }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .btn-icon:active { transform: scale(0.95); }
+
+    .warn-dot {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--amber);
+      display: none;
+    }
+
+    .warn-dot.visible { display: block; }
+
+    /* ==========================================================================
+       3. منطقة التمرير الوسطى (Middle Scrollable Area)
+       ========================================================================== */
+    .app-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 24px;
+    }
+
+    .main-inner {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* شريط الحصص */
+    .sessions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sessions-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+    }
+
+    .sessions-scroll::-webkit-scrollbar { display: none; }
+
+    .session-chip {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .session-chip.active {
+      background-color: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    .session-chip.new-chip {
+      border-style: dashed;
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background-color: transparent;
+    }
+
+    .session-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .session-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    /* ==========================================================================
+       4. بطاقة التدريب المركزية (Active Training Card)
+       ========================================================================== */
+    .training-card {
+      background: linear-gradient(180deg, #1e293b 0%, #141e30 100%);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .training-card.phase-blue {
+      border-color: var(--blue);
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
+    }
+
+    .training-card.phase-amber {
+      border-color: var(--amber);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
+    }
+
+    .training-card.phase-emerald {
+      border-color: var(--emerald);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.24);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .badge-vocab {
+      background-color: var(--emerald-bg);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--emerald);
+    }
+
+    .badge-sentence {
+      background-color: var(--blue-bg);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #60a5fa;
+    }
+
+    .badge-rep {
+      background-color: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--amber);
+    }
+
+    .card-master-btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .card-master-btn.mastered {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .phase-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .phase-pill.phase-blue {
+      background-color: var(--blue-bg);
+      border-color: var(--blue);
+      color: #93c5fd;
+    }
+
+    .phase-pill.phase-amber {
+      background-color: var(--amber-bg);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    .phase-pill.phase-emerald {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .phrase-stage {
+      background-color: rgba(11, 17, 32, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: var(--radius-lg);
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .arabic-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .stage-divider {
+      width: 48px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      margin: 0 auto;
+    }
+
+    .german-box {
+      position: relative;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .german-text {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.45;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .german-text.masked {
+      filter: blur(12px);
+      opacity: 0.16;
+      user-select: none;
+    }
+
+    .mask-hint {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--amber);
+      pointer-events: none;
+    }
+
+    .mask-hint.visible { display: flex; }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background-color: var(--bg-input);
+      overflow: hidden;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background-color: var(--blue);
+      transition: width 0.08s linear, background-color 0.2s ease;
+    }
+
+    .progress-fill.phase-blue { background-color: var(--blue); }
+    .progress-fill.phase-amber { background-color: var(--amber); }
+    .progress-fill.phase-emerald { background-color: var(--emerald); }
+
+    /* ==========================================================================
+       5. شريط التحكم المدمج (Inline) وشريط التحكم السفلي (Bottom Dock)
+       ========================================================================== */
+    .inline-player-host {
+      display: none;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+    }
+
+    .app-shell.dock-inline .inline-player-host {
+      display: block;
+    }
+
+    .app-shell.dock-inline .bottom-dock {
+      display: none;
+    }
+
+    .bottom-dock {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 30;
+      background-color: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px) + var(--extra-bottom-pad, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .player-controls-row {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      min-width: 50px;
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn:active { transform: scale(0.95); }
+
+    .ctrl-btn.active-emerald {
+      border-color: var(--emerald);
+      background-color: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .ctrl-btn.active-amber {
+      border-color: var(--amber);
+      background-color: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .ctrl-center-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-fab {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--blue), var(--emerald));
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 18px rgba(59, 130, 246, 0.45);
+    }
+
+    .play-fab:active { transform: scale(0.94); }
+
+    /* ==========================================================================
+       6. شريط تقدم الإتقان وفلتر القائمة (Mastery Summary & Filter Toolbar)
+       ========================================================================== */
+    .mastery-summary-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mastery-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mastery-pill {
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .mastery-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .mastery-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .type-filter-group {
+      display: inline-flex;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .filter-tab-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-tab-btn.active {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .hide-mastered-btn {
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .hide-mastered-btn.active {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    /* ==========================================================================
+       7. قائمة عناصر الحصة (Playlist Items)
+       ========================================================================== */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .item-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .item-card.active {
+      background-color: #1c2d48;
+      border-color: var(--blue);
+      box-shadow: 0 3px 12px rgba(59, 130, 246, 0.18);
+    }
+
+    .item-card.is-mastered {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .item-index {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .item-card.active .item-index {
+      background-color: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .item-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .item-tag.vocab {
+      background-color: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .item-tag.sentence {
+      background-color: var(--blue-bg);
+      color: #60a5fa;
+    }
+
+    .item-tag.sess {
+      background-color: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+    }
+
+    .item-ar {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .item-de {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: right;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .item-mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .item-mini-btn.master-on {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .item-mini-btn.del { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      background-color: var(--bg-panel);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    /* ==========================================================================
+       8. النوافذ المنبثقة (Modals: Settings, Add/Bulk, Session, Confirm)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.8);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90%;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: 20px; }
+    }
+
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-sec {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .sec-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .diag-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .diag-box.warn {
+      border-color: var(--amber);
+      background-color: rgba(245, 158, 11, 0.1);
+      color: #fde68a;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-ctrl, .select-ctrl { min-height: 42px; }
+
+    .textarea-ctrl {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      border-color: var(--blue);
+    }
+
+    .seg-group {
+      display: grid;
+      gap: 5px;
+      background-color: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+    }
+
+    .seg-5 { grid-template-columns: repeat(5, 1fr); }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-btn {
+      min-height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .switch-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .toggle-btn {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .toggle-btn.on {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .toggle-btn.on::after {
+      transform: translateX(-20px);
+      background-color: #ffffff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-primary, .btn-secondary, .btn-danger, .btn-emerald {
+      min-height: 42px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1 1 130px;
+    }
+
+    .btn-primary { background-color: var(--blue); color: #ffffff; }
+    .btn-emerald { background-color: var(--emerald); color: #052e16; }
+    .btn-secondary { background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-danger { background-color: var(--danger-bg); border-color: rgba(244, 63, 94, 0.4); color: var(--danger); }
+
+    /* معاينة الإدخال الجماعي */
+    .bulk-preview-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .bulk-preview-item {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background-color: rgba(30, 41, 59, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* جدول اختصارات لوحة المفاتيح */
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.75rem;
+    }
+
+    .kbd-item {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .kbd-key {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: monospace;
+      font-size: 0.74rem;
+      color: #ffffff;
+    }
+
+    /* إشعار منبثق */
+    .toast-box {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background-color: #0b1120;
+      color: #ffffff;
+      border: 1px solid var(--blue);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 2000;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       هيكل App-Shell المرن: يضمن بقاء الرأس والشريط السفلي ظاهرين دائماً
+       ======================================================================== -->
+  <div class="app-shell" id="appShell">
+
+    <!-- 1. الرأس العلوي المعتم -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
+              <path d="M5 17c1.8-2.5 3.6-2.5 5.4 0s3.6 2.5 5.4 0 2.2-1.8 3.2-1" opacity="0.72" />
+              <path d="M5 7c1.8-1.5 3.6-1.5 5.4 0s3.6 1.5 5.4 0 2.2-1 3.2-.6" opacity="0.72" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title ltr">flüssiger</h1>
+              <span class="version-badge ltr">v2.2</span>
+              <span class="wakelock-badge" id="wakeLockBadge" title="الشاشة مضاءة أثناء التشغيل">☀️ مضاءة</span>
+            </div>
+            <div class="brand-sub" id="headerModeSub">تدريب وترديد • 3 تكرارات</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="openAddModalBtn" type="button" class="btn-add-main">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>إضافة</span>
+          </button>
+          <button id="openSettingsBtn" type="button" class="btn-icon" title="الإعدادات" aria-label="الإعدادات">
+            <span class="warn-dot" id="settingsWarnDot"></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. منطقة التمرير الوسطى -->
+    <main class="app-main" id="appMain">
+      <div class="main-inner">
+
+        <!-- شريط الحصص -->
+        <section class="sessions-wrap" aria-label="الحصص">
+          <div class="sessions-scroll" id="sessionsScroll"></div>
+          <div class="session-meta-bar" id="sessionMetaBar" style="display: none;">
+            <span id="sessionMetaTitle"></span>
+            <div class="session-meta-actions">
+              <button type="button" class="mini-btn" id="renameSessionBtn">تعديل الاسم</button>
+              <button type="button" class="mini-btn danger" id="deleteSessionBtn">حذف</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- بطاقة التدريب المركزية -->
+        <section class="training-card" id="trainingCard" aria-label="بطاقة التدريب">
+          <div class="card-top-row">
+            <div class="card-badges">
+              <span class="badge" id="cardSessionBadge">حصة #1</span>
+              <span class="badge badge-vocab" id="cardTypeBadge">مفردة</span>
+              <span class="badge ltr" id="cardCounterBadge">1 / 21</span>
+              <span class="badge badge-rep" id="cardRepBadge" style="display:none;">تكرار 1/3</span>
+            </div>
+            <button type="button" class="card-master-btn" id="cardMasterBtn" title="وسم كمتقنة (M)">
+              <span>✓</span>
+              <span id="cardMasterText">متقنة</span>
+            </button>
+          </div>
+
+          <div class="phase-pill" id="phasePill">
+            <span class="pulse-dot"></span>
+            <span id="phasePillText">جاهز للتدريب — اضغط تشغيل</span>
+          </div>
+
+          <div class="phrase-stage">
+            <p class="arabic-text" id="cardArabicText">—</p>
+            <div class="stage-divider"></div>
+            <div class="german-box" id="germanBox" title="انقر للمعاينة السريعة">
+              <p class="german-text ltr" id="cardGermanText" lang="de">—</p>
+              <div class="mask-hint" id="maskHint">حاول تذكّر التعبير بالألمانية... (انقر للكشف)</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="progressHintText">الاستماع ← استرجاع نشط ← ترديد متناسب</span>
+              <span class="ltr" id="countdownLabel"></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- مستضيف شريط التحكم المدمج (يظهر فقط عند اختيار "مدمج أسفل البطاقة") -->
+        <div class="inline-player-host" id="inlinePlayerHost"></div>
+
+        <!-- شريط تقدم الإتقان -->
+        <section class="mastery-summary-card" aria-label="ملخص الإتقان">
+          <div class="mastery-top">
+            <span id="masterySessionLabel">تقدم الإتقان في الحصة</span>
+            <span class="mastery-pill" id="masteryCountPill">متقن: 0 / 21</span>
+          </div>
+          <div class="mastery-bar-track">
+            <div class="mastery-bar-fill" id="masteryBarFill"></div>
+          </div>
+        </section>
+
+        <!-- شريط الفلترة -->
+        <section class="filter-toolbar" aria-label="تصفية العناصر">
+          <div class="type-filter-group" id="typeFilterGroup">
+            <button type="button" class="filter-tab-btn active" data-filter="all">الكل</button>
+            <button type="button" class="filter-tab-btn" data-filter="vocab">مفردات</button>
+            <button type="button" class="filter-tab-btn" data-filter="sentence">جمل</button>
+          </div>
+
+          <button type="button" class="hide-mastered-btn" id="hideMasteredBtn">
+            <span>✓</span>
+            <span>إخفاء المتقنة</span>
+          </button>
+        </section>
+
+        <!-- قائمة العناصر -->
+        <section class="items-list" id="itemsList" aria-label="قائمة العناصر"></section>
+
+      </div>
+    </main>
+
+    <!-- 3. شريط التحكم السفلي (Flex Child — لا يختفي أبداً خلف شريط المتصفح) -->
+    <nav class="bottom-dock" id="bottomDock" aria-label="أزرار التشغيل">
+      <div class="player-controls-row" id="playerControlsRow">
+        <button type="button" class="ctrl-btn active-emerald" id="modeToggleBtn" title="تبديل وضع التدريب (S)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          </svg>
+          <span id="modeShortLabel">ترديد</span>
+        </button>
+
+        <div class="ctrl-center-group">
+          <button type="button" class="ctrl-btn" id="prevBtn" aria-label="السابق (سهم يمين)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5.5 5.5v13l9-6.5-9-6.5zm11 0v13h2v-13h-2z" />
+            </svg>
+          </button>
+
+          <button type="button" class="play-fab" id="playPauseBtn" aria-label="تشغيل أو إيقاف مؤقت (Space)">
+            <svg id="playSvg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="pauseSvg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+            </svg>
+          </button>
+
+          <button type="button" class="ctrl-btn" id="nextBtn" aria-label="التالي (سهم يسار)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.5 5.5v13l-9-6.5 9-6.5zm-11 0v13h-2v-13h2z" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="ctrl-btn" id="eyeToggleBtn" title="إخفاء الألمانية أثناء التذكّر (H)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="eyeShortLabel">إظهار</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       نافذة الإعدادات المنفصلة (Settings Modal)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">⚙️ الإعدادات ومحرك النطق</h2>
+        <button type="button" class="modal-close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- 1. محرك النطق وتشخيص الأصوات -->
+        <div class="settings-sec">
+          <div class="sec-title">
+            <span>🎙️ 1. محرك النطق وتشخيص الأصوات</span>
+            <button type="button" class="mini-btn" id="refreshVoicesBtn">🔄 تحديث</button>
+          </div>
+          <div class="diag-box" id="voiceDiagBox">جاري فحص الأصوات...</div>
+
+          <div class="field-group">
+            <label for="deVoiceSelect" class="field-label">الصوت الألماني (de-DE فقط)</label>
+            <select id="deVoiceSelect" class="select-ctrl ltr"></select>
+          </div>
+
+          <div class="field-group">
+            <label for="arVoiceSelect" class="field-label">الصوت العربي (للمعنى)</label>
+            <select id="arVoiceSelect" class="select-ctrl"></select>
+          </div>
+
+          <div class="switch-row">
+            <span class="switch-label">تفعيل الوضع البصري المؤقّت يدوياً (بدون صوت)</span>
+            <button type="button" class="toggle-btn" id="visualModeSwitch" aria-label="الوضع البصري"></button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="testDeVoiceBtn">🔊 اختبار الألمانية</button>
+            <button type="button" class="btn-secondary" id="testArVoiceBtn">🔊 اختبار العربية</button>
+          </div>
+        </div>
+
+        <!-- 2. التكرار والسرعة والصمت المتناسب -->
+        <div class="settings-sec">
+          <div class="sec-title"><span>🔁 2. التكرار والسرعة والصمت المتناسب</span></div>
+
+          <div class="field-group">
+            <span class="field-label">عدد مرات التكرار</span>
+            <div class="seg-group seg-5" id="repSelector">
+              <button type="button" class="seg-btn" data-rep="1">1</button>
+              <button type="button" class="seg-btn" data-rep="2">2</button>
+              <button type="button" class="seg-btn active" data-rep="3">3</button>
+              <button type="button" class="seg-btn" data-rep="4">4</button>
+              <button type="button" class="seg-btn" data-rep="5">5</button>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <span class="switch-label">البدء بسرعة بطيئة في التكرار الأول</span>
+            <button type="button" class="toggle-btn on" id="slowFirstSwitch"></button>
+          </div>
+
+          <div class="field-group">
+            <label for="slowRateSlider" class="field-label"><span>السرعة البطيئة</span><span class="ltr" id="slowRateVal">0.85x</span></label>
+            <input id="slowRateSlider" type="range" min="0.75" max="0.90" step="0.05" value="0.85" />
+          </div>
+
+          <div class="field-group">
+            <label for="normalRateSlider" class="field-label"><span>السرعة الطبيعية</span><span class="ltr" id="normalRateVal">1.00x</span></label>
+            <input id="normalRateSlider" type="range" min="0.90" max="1.25" step="0.05" value="1.00" />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">معامل وقت الصمت للترديد (حسب طول الجملة)</span>
+            <div class="seg-group seg-3" id="pauseMultSelector">
+              <button type="button" class="seg-btn" data-mult="1.0">سريع 1.0x</button>
+              <button type="button" class="seg-btn active" data-mult="1.25">متوازن 1.25x</button>
+              <button type="button" class="seg-btn" data-mult="1.5">مريح 1.5x</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="recallSlider" class="field-label"><span>وقت الاسترجاع النشط بعد العربي</span><span class="ltr" id="recallVal">2.5s</span></label>
+            <input id="recallSlider" type="range" min="1.5" max="5.0" step="0.5" value="2.5" />
+          </div>
+
+          <div class="switch-row">
+            <span class="switch-label">ترتيب المفردات أولاً كإحماء داخل الحصة</span>
+            <button type="button" class="toggle-btn on" id="vocabFirstSwitch"></button>
+          </div>
+        </div>
+
+        <!-- 3. تخطيط الهاتف والشاشة -->
+        <div class="settings-sec">
+          <div class="sec-title"><span>📱 3. تخطيط الهاتف والشاشة</span></div>
+
+          <div class="field-group">
+            <span class="field-label">موضع شريط التحكم</span>
+            <div class="seg-group seg-2" id="dockModeSelector">
+              <button type="button" class="seg-btn active" data-dock="bottom">مثبّت في الأسفل</button>
+              <button type="button" class="seg-btn" data-dock="inline">مدمج أسفل البطاقة</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">إزاحة سفلية إضافية (للمتصفحات ذات الشريط العريض)</span>
+            <div class="seg-group seg-4" id="bottomPadSelector">
+              <button type="button" class="seg-btn active" data-pad="0">0px</button>
+              <button type="button" class="seg-btn" data-pad="24">24px</button>
+              <button type="button" class="seg-btn" data-pad="48">48px</button>
+              <button type="button" class="seg-btn" data-pad="64">64px</button>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <span class="switch-label">إبقاء الشاشة مضاءة أثناء التشغيل (Wake Lock)</span>
+            <button type="button" class="toggle-btn on" id="wakeLockSwitch"></button>
+          </div>
+        </div>
+
+        <!-- 4. إدارة البيانات والنسخ الاحتياطي -->
+        <div class="settings-sec">
+          <div class="sec-title"><span>💾 4. إدارة البيانات والنسخ الاحتياطي</span></div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="exportJsonBtn">📥 تصدير نسخة احتياطية (.json)</button>
+            <button type="button" class="btn-secondary" id="triggerImportJsonBtn">📤 استيراد (.json)</button>
+            <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="copySessionTxtBtn">📋 نسخ النص للتدريب</button>
+            <button type="button" class="btn-secondary" id="downloadSessionTxtBtn">📄 تحميل ملف (.txt)</button>
+          </div>
+        </div>
+
+        <!-- 5. اختصارات لوحة المفاتيح للحاسوب -->
+        <div class="settings-sec">
+          <div class="sec-title"><span>⌨️ 5. اختصارات لوحة المفاتيح (للحاسوب)</span></div>
+          <div class="kbd-grid">
+            <div class="kbd-item"><span>تشغيل / إيقاف</span><span class="kbd-key">Space</span></div>
+            <div class="kbd-item"><span>العنصر التالي</span><span class="kbd-key">← / N</span></div>
+            <div class="kbd-item"><span>العنصر السابق</span><span class="kbd-key">→ / P</span></div>
+            <div class="kbd-item"><span>إخفاء الألمانية</span><span class="kbd-key">H</span></div>
+            <div class="kbd-item"><span>وسم كمتقنة</span><span class="kbd-key">M</span></div>
+            <div class="kbd-item"><span>تبديل الوضع</span><span class="kbd-key">S</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       نافذة الإضافة (تبويبان: إدخال جماعي سريع + إضافة مفردة/جملة)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addModalTitle">➕ إضافة مفردات وجمل</h2>
+        <button type="button" class="modal-close-btn" data-close="addModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="seg-group seg-2" id="addModalTabs">
+          <button type="button" class="seg-btn active" data-tab="bulk">⚡ إدخال جماعي سريع</button>
+          <button type="button" class="seg-btn" data-tab="single">✏️ مفردة / جملة</button>
+        </div>
+
+        <!-- تبويب 1: الإدخال الجماعي السريع -->
+        <form id="bulkForm" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="field-group">
+            <label for="bulkSessionSelect" class="field-label">الحصة المستهدفة</label>
+            <select id="bulkSessionSelect" class="select-ctrl"></select>
+          </div>
+
+          <div class="field-group" id="bulkNewSessionRow" style="display:none;">
+            <label for="bulkNewSessionTitle" class="field-label">عنوان الحصة الجديدة</label>
+            <input id="bulkNewSessionTitle" type="text" class="input-ctrl" placeholder="مثال: محادثة العمل والسفر" />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">تصنيف النوع</span>
+            <div class="seg-group seg-3" id="bulkTypeSeg">
+              <button type="button" class="seg-btn active" data-btype="auto">تلقائي (حسب الطول)</button>
+              <button type="button" class="seg-btn" data-btype="sentence">جمل</button>
+              <button type="button" class="seg-btn" data-btype="vocab">مفردات</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="bulkTextarea" class="field-label">
+              <span>الصق القائمة (سطر لكل تعبير: العربي | الألماني)</span>
+              <span id="bulkParsedBadge" style="color: var(--emerald);">0 عنصر جاهز</span>
+            </label>
+            <textarea id="bulkTextarea" class="textarea-ctrl" placeholder="العربي | الألماني&#10;أنا منبهر بمهاراتك | Ich bin beeindruckt von deinen Fähigkeiten.&#10;حريق الغابات | der Waldbrand"></textarea>
+          </div>
+
+          <div class="bulk-preview-box" id="bulkPreviewBox" style="display:none;"></div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-emerald" id="bulkSubmitBtn">⚡ استيراد وحفظ الكل</button>
+            <button type="button" class="btn-secondary" data-close="addModal">إلغاء</button>
+          </div>
+        </form>
+
+        <!-- تبويب 2: إضافة أو تعديل عنصر واحد -->
+        <form id="singleForm" style="display:none; flex-direction:column; gap:11px;">
+          <input type="hidden" id="editItemId" value="" />
+          <div class="field-group">
+            <label for="singleSessionSelect" class="field-label">الحصة</label>
+            <select id="singleSessionSelect" class="select-ctrl" required></select>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">النوع</span>
+            <div class="seg-group seg-2" id="singleTypeSeg">
+              <button type="button" class="seg-btn active" data-stype="vocab">مفردة (إحماء)</button>
+              <button type="button" class="seg-btn" data-stype="sentence">جملة</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="singleArInput" class="field-label">المعنى بالعربية</label>
+            <input id="singleArInput" type="text" class="input-ctrl" placeholder="مثال: هل يمكنك التحدث ببطء أكثر؟" required />
+          </div>
+
+          <div class="field-group">
+            <label for="singleDeInput" class="field-label">التعبير بالألمانية</label>
+            <input id="singleDeInput" type="text" class="input-ctrl ltr" placeholder="z.B. Könntest du bitte langsamer sprechen?" required />
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">💾 حفظ العنصر</button>
+            <button type="button" class="btn-secondary" data-close="addModal">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة / تعديل حصة -->
+  <div class="modal-backdrop" id="sessionModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="sessionModalTitle">📁 حصة جديدة</h2>
+        <button type="button" class="modal-close-btn" data-close="sessionModal">✕</button>
+      </div>
+      <form class="modal-body" id="sessionForm">
+        <input type="hidden" id="editSessionId" value="" />
+        <div class="field-group">
+          <label for="sessionTitleInput" class="field-label">عنوان الحصة</label>
+          <input id="sessionTitleInput" type="text" class="input-ctrl" placeholder="مثال: السياحة، العمل، إلخ..." />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">💾 حفظ</button>
+          <button type="button" class="btn-secondary" data-close="sessionModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة خيارات استيراد JSON (دمج أو استبدال) -->
+  <div class="modal-backdrop" id="importModeModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">📤 استيراد نسخة احتياطية</h2>
+        <button type="button" class="modal-close-btn" data-close="importModeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="importSummaryText" style="font-size:0.86rem; color:var(--text-secondary);"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="importMergeBtn">دمج مع البيانات الحالية</button>
+          <button type="button" class="btn-danger" id="importReplaceBtn">استبدال الكل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة التأكيد المخصصة (بديل confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">⚠️ تأكيد الإجراء</h2>
+        <button type="button" class="modal-close-btn" data-close="confirmModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:0.88rem; color:var(--text-secondary);"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-danger" id="confirmOkBtn">تأكيد</button>
+          <button type="button" class="btn-secondary" data-close="confirmModal">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق -->
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. إصلاح ارتفاع العرض للهواتف (VisualViewport Sync لتفادي شريط المتصفح)
+         ====================================================================== */
+      function syncAppHeight() {
+        try {
+          const h = (window.visualViewport && window.visualViewport.height)
+            ? window.visualViewport.height
+            : window.innerHeight;
+          if (h && h > 200) {
+            document.documentElement.style.setProperty('--app-h', Math.floor(h) + 'px');
+          }
+        } catch (e) {}
+      }
+
+      syncAppHeight();
+      window.addEventListener('resize', syncAppHeight);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncAppHeight);
+        window.visualViewport.addEventListener('scroll', syncAppHeight);
+      }
+
+      /* ======================================================================
+         2. التخزين الآمن والبيانات الافتراضية + الترقية التلقائية من v2.0
+         ====================================================================== */
+      const memStore = {};
+      const safeStorage = {
+        get: function (k) {
+          try { if (window.localStorage) return window.localStorage.getItem(k); } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+        },
+        set: function (k, v) {
+          memStore[k] = String(v);
+          try { if (window.localStorage) window.localStorage.setItem(k, String(v)); } catch (e) {}
+        }
+      };
+
+      const DATA_KEY = 'german_trainer_v21_data';
+      const OLD_DATA_KEY = 'german_trainer_v2_data';
+      const SETTINGS_KEY = 'german_trainer_v21_settings';
+      const OLD_SETTINGS_KEY = 'german_trainer_v2_settings';
+
+      function getDefaultData() {
+        return {
+          sessions: [
+            { id: 'sess_1', sessionNumber: 1, title: 'حرائق الغابات، جيجل، ومدح المهارات', date: '2026-11-30' },
+            { id: 'sess_2', sessionNumber: 2, title: 'الروتين اليومي', date: '2026-12-01' }
+          ],
+          items: [
+            // Session #1 - Vocab (8)
+            { id: 'i_1', sessionId: 'sess_1', type: 'vocab', ar: 'حريق الغابات، حرائق الغابات', de: 'der Waldbrand, die Waldbrände', mastered: false },
+            { id: 'i_2', sessionId: 'sess_1', type: 'vocab', ar: 'يفقد حياته', de: 'ums Leben kommen', mastered: false },
+            { id: 'i_3', sessionId: 'sess_1', type: 'vocab', ar: 'يودي بحياة أشخاص', de: 'Menschenleben kosten', mastered: false },
+            { id: 'i_4', sessionId: 'sess_1', type: 'vocab', ar: 'خلاب، يحبس الأنفاس', de: 'atemberaubend', mastered: false },
+            { id: 'i_5', sessionId: 'sess_1', type: 'vocab', ar: 'المنظر الطبيعي، المناظر الطبيعية', de: 'die Landschaft, die Naturlandschaften', mastered: false },
+            { id: 'i_6', sessionId: 'sess_1', type: 'vocab', ar: 'الشاطئ، الشواطئ', de: 'der Strand, die Strände', mastered: false },
+            { id: 'i_7', sessionId: 'sess_1', type: 'vocab', ar: 'الغابة، الغابات', de: 'der Wald, die Wälder', mastered: false },
+            { id: 'i_8', sessionId: 'sess_1', type: 'vocab', ar: 'الشلال، الشلالات', de: 'der Wasserfall, die Wasserfälle', mastered: false },
+
+            // Session #1 - Sentences (10)
+            { id: 'i_9', sessionId: 'sess_1', type: 'sentence', ar: 'في الصيف الماضي حدثت للأسف حرائق غابات كثيرة جداً', de: 'Erst letzten Sommer gab es leider sehr viele Waldbrände', mastered: false },
+            { id: 'i_10', sessionId: 'sess_1', type: 'sentence', ar: 'أودت بحياة أكثر من 600 شخص', de: 'bei denen über 600 Menschen ums Leben gekommen sind', mastered: false },
+            { id: 'i_11', sessionId: 'sess_1', type: 'sentence', ar: 'لقد حدثت مؤخراً في الصيف الماضي الكثير من حرائق الغابات التي أودت بحياة أكثر من 600 شخص للأسف', de: 'Erst letzten Sommer gab es leider sehr viele Waldbrände, bei denen über 600 Menschen ums Leben gekommen sind.', mastered: false },
+            { id: 'i_12', sessionId: 'sess_1', type: 'sentence', ar: 'جيجل لديها العديد من المناظر الطبيعية الخلابة كالشواطئ والغابات والشلالات', de: 'Jijel hat viele atemberaubende Landschaften, wie zum Beispiel Strände, Wälder und Wasserfälle.', mastered: false },
+            { id: 'i_13', sessionId: 'sess_1', type: 'sentence', ar: 'أنت بارع جداً في هذا!', de: 'Du hast es echt drauf!', mastered: false },
+            { id: 'i_14', sessionId: 'sess_1', type: 'sentence', ar: 'احترامي! أنت تجيد ذلك حقاً', de: 'Respekt! Du kannst das richtig gut.', mastered: false },
+            { id: 'i_15', sessionId: 'sess_1', type: 'sentence', ar: 'أنا منبهر حقاً بمهاراتك', de: 'Ich bin echt beeindruckt von deinen Fähigkeiten.', mastered: false },
+            { id: 'i_16', sessionId: 'sess_1', type: 'sentence', ar: 'يلاحظ المرء فوراً أن لديك خبرة كبيرة في هذا المجال', de: 'Man merkt sofort, dass du viel Erfahrung darin hast.', mastered: false },
+            { id: 'i_17', sessionId: 'sess_1', type: 'sentence', ar: 'ألمانيتك مثيرة للإعجاب حقاً!', de: 'Dein Deutsch ist wirklich beeindruckend!', mastered: false },
+            { id: 'i_18', sessionId: 'sess_1', type: 'sentence', ar: 'أنت تعبّر عن نفسك بشكل جيد جداً', de: 'Du drückst dich sehr gut aus.', mastered: false },
+
+            // Session #2 - Sentences (3)
+            { id: 'i_19', sessionId: 'sess_2', type: 'sentence', ar: 'عادةً أحاول الاستيقاظ مبكراً كل صباح', de: 'Normalerweise versuche ich, jeden Morgen früh aufzustehen.', mastered: false },
+            { id: 'i_20', sessionId: 'sess_2', type: 'sentence', ar: 'أقضي فترة بعد الظهر في المكتبة لتعلم الألمانية', de: 'Den Nachmittag verbringe ich in der Bibliothek, um Deutsch zu lernen.', mastered: false },
+            { id: 'i_21', sessionId: 'sess_2', type: 'sentence', ar: 'بعد صلاة المغرب أعود إلى المنزل وأختم اليوم بعشاء عائلي', de: 'Nach dem Maghrib-Gebet kehre ich nach Hause zurück und lasse den Tag bei einem gemeinsamen Abendessen mit meiner Familie ausklingen.', mastered: false }
+          ]
+        };
+      }
+
+      const defaultSettings = {
+        repetitions: 3,
+        slowFirst: true,
+        slowRate: 0.85,
+        normalRate: 1.0,
+        pauseMultiplier: 1.25,
+        recallSeconds: 2.5,
+        vocabFirst: true,
+        forceVisualMode: false,
+        deVoiceURI: '',
+        arVoiceURI: 'visual_chime',
+        dockMode: 'bottom', // 'bottom' | 'inline'
+        extraBottomPad: 0,  // 0 | 24 | 48 | 64
+        wakeLockEnabled: true
+      };
+
+      const state = {
+        data: getDefaultData(),
+        settings: Object.assign({}, defaultSettings),
+        activeSessionId: 'all',
+        typeFilter: 'all', // 'all' | 'vocab' | 'sentence'
+        hideMastered: false,
+        currentIndex: 0,
+        mode: 'shadowing', // 'shadowing' | 'continuous'
+        isPlaying: false,
+        hideGermanInRecall: false,
+        germanMaskedNow: false,
+        deVoices: [],
+        arVoices: [],
+        runId: 0,
+        timers: [],
+        wakeLockSentinel: null,
+        pendingConfirmAction: null,
+        pendingImportPayload: null
+      };
+
+      const synth = (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis)
+        ? window.speechSynthesis : null;
+
+      /* ======================================================================
+         3. عناصر DOM
+         ====================================================================== */
+      const el = {
+        appShell: document.getElementById('appShell'),
+        headerModeSub: document.getElementById('headerModeSub'),
+        wakeLockBadge: document.getElementById('wakeLockBadge'),
+        openAddModalBtn: document.getElementById('openAddModalBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        settingsWarnDot: document.getElementById('settingsWarnDot'),
+        sessionsScroll: document.getElementById('sessionsScroll'),
+        sessionMetaBar: document.getElementById('sessionMetaBar'),
+        sessionMetaTitle: document.getElementById('sessionMetaTitle'),
+        renameSessionBtn: document.getElementById('renameSessionBtn'),
+        deleteSessionBtn: document.getElementById('deleteSessionBtn'),
+
+        trainingCard: document.getElementById('trainingCard'),
+        cardSessionBadge: document.getElementById('cardSessionBadge'),
+        cardTypeBadge: document.getElementById('cardTypeBadge'),
+        cardCounterBadge: document.getElementById('cardCounterBadge'),
+        cardRepBadge: document.getElementById('cardRepBadge'),
+        cardMasterBtn: document.getElementById('cardMasterBtn'),
+        cardMasterText: document.getElementById('cardMasterText'),
+        phasePill: document.getElementById('phasePill'),
+        phasePillText: document.getElementById('phasePillText'),
+        cardArabicText: document.getElementById('cardArabicText'),
+        germanBox: document.getElementById('germanBox'),
+        cardGermanText: document.getElementById('cardGermanText'),
+        maskHint: document.getElementById('maskHint'),
+        countdownLabel: document.getElementById('countdownLabel'),
+        progressFill: document.getElementById('progressFill'),
+
+        inlinePlayerHost: document.getElementById('inlinePlayerHost'),
+        bottomDock: document.getElementById('bottomDock'),
+        playerControlsRow: document.getElementById('playerControlsRow'),
+
+        masterySessionLabel: document.getElementById('masterySessionLabel'),
+        masteryCountPill: document.getElementById('masteryCountPill'),
+        masteryBarFill: document.getElementById('masteryBarFill'),
+        typeFilterGroup: document.getElementById('typeFilterGroup'),
+        hideMasteredBtn: document.getElementById('hideMasteredBtn'),
+        itemsList: document.getElementById('itemsList'),
+
+        modeToggleBtn: document.getElementById('modeToggleBtn'),
+        modeShortLabel: document.getElementById('modeShortLabel'),
+        prevBtn: document.getElementById('prevBtn'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playSvg: document.getElementById('playSvg'),
+        pauseSvg: document.getElementById('pauseSvg'),
+        nextBtn: document.getElementById('nextBtn'),
+        eyeToggleBtn: document.getElementById('eyeToggleBtn'),
+        eyeShortLabel: document.getElementById('eyeShortLabel'),
+
+        // Settings
+        settingsModal: document.getElementById('settingsModal'),
+        refreshVoicesBtn: document.getElementById('refreshVoicesBtn'),
+        voiceDiagBox: document.getElementById('voiceDiagBox'),
+        deVoiceSelect: document.getElementById('deVoiceSelect'),
+        arVoiceSelect: document.getElementById('arVoiceSelect'),
+        visualModeSwitch: document.getElementById('visualModeSwitch'),
+        testDeVoiceBtn: document.getElementById('testDeVoiceBtn'),
+        testArVoiceBtn: document.getElementById('testArVoiceBtn'),
+        repSelector: document.getElementById('repSelector'),
+        slowFirstSwitch: document.getElementById('slowFirstSwitch'),
+        slowRateSlider: document.getElementById('slowRateSlider'),
+        slowRateVal: document.getElementById('slowRateVal'),
+        normalRateSlider: document.getElementById('normalRateSlider'),
+        normalRateVal: document.getElementById('normalRateVal'),
+        pauseMultSelector: document.getElementById('pauseMultSelector'),
+        recallSlider: document.getElementById('recallSlider'),
+        recallVal: document.getElementById('recallVal'),
+        vocabFirstSwitch: document.getElementById('vocabFirstSwitch'),
+        dockModeSelector: document.getElementById('dockModeSelector'),
+        bottomPadSelector: document.getElementById('bottomPadSelector'),
+        wakeLockSwitch: document.getElementById('wakeLockSwitch'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        triggerImportJsonBtn: document.getElementById('triggerImportJsonBtn'),
+        importJsonFile: document.getElementById('importJsonFile'),
+        copySessionTxtBtn: document.getElementById('copySessionTxtBtn'),
+        downloadSessionTxtBtn: document.getElementById('downloadSessionTxtBtn'),
+
+        // Add Modal (Bulk + Single)
+        addModal: document.getElementById('addModal'),
+        addModalTitle: document.getElementById('addModalTitle'),
+        addModalTabs: document.getElementById('addModalTabs'),
+        bulkForm: document.getElementById('bulkForm'),
+        bulkSessionSelect: document.getElementById('bulkSessionSelect'),
+        bulkNewSessionRow: document.getElementById('bulkNewSessionRow'),
+        bulkNewSessionTitle: document.getElementById('bulkNewSessionTitle'),
+        bulkTypeSeg: document.getElementById('bulkTypeSeg'),
+        bulkTextarea: document.getElementById('bulkTextarea'),
+        bulkParsedBadge: document.getElementById('bulkParsedBadge'),
+        bulkPreviewBox: document.getElementById('bulkPreviewBox'),
+
+        singleForm: document.getElementById('singleForm'),
+        editItemId: document.getElementById('editItemId'),
+        singleSessionSelect: document.getElementById('singleSessionSelect'),
+        singleTypeSeg: document.getElementById('singleTypeSeg'),
+        singleArInput: document.getElementById('singleArInput'),
+        singleDeInput: document.getElementById('singleDeInput'),
+
+        // Session Modal & Import & Confirm
+        sessionModal: document.getElementById('sessionModal'),
+        sessionModalTitle: document.getElementById('sessionModalTitle'),
+        sessionForm: document.getElementById('sessionForm'),
+        editSessionId: document.getElementById('editSessionId'),
+        sessionTitleInput: document.getElementById('sessionTitleInput'),
+        importModeModal: document.getElementById('importModeModal'),
+        importSummaryText: document.getElementById('importSummaryText'),
+        importMergeBtn: document.getElementById('importMergeBtn'),
+        importReplaceBtn: document.getElementById('importReplaceBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        toastBox: document.getElementById('toastBox')
+      };
+
+      /* ======================================================================
+         4. نغمات Web Audio API + Wake Lock API
+         ====================================================================== */
+      let audioCtx = null;
+      function playChime(kind) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const notes = kind === 'de' ? [587.33, 783.99] : (kind === 'shadow' ? [523.25, 659.25] : [440, 523.25]);
+          notes.forEach(function (freq, idx) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.05, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.26);
+          });
+        } catch (e) {}
+      }
+
+      async function requestWakeLock() {
+        if (!state.settings.wakeLockEnabled) return;
+        try {
+          if (navigator.wakeLock && navigator.wakeLock.request) {
+            if (state.wakeLockSentinel) return;
+            state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+            el.wakeLockBadge.classList.add('active');
+            state.wakeLockSentinel.addEventListener('release', function () {
+              state.wakeLockSentinel = null;
+              el.wakeLockBadge.classList.remove('active');
+            });
+          }
+        } catch (e) {}
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (state.wakeLockSentinel) {
+            await state.wakeLockSentinel.release();
+            state.wakeLockSentinel = null;
+          }
+        } catch (e) {}
+        el.wakeLockBadge.classList.remove('active');
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && state.isPlaying) {
+          requestWakeLock();
+        }
+      });
+
+      /* ======================================================================
+         5. وظائف مساعدة (Storage, Toast, Modals, Layout)
+         ====================================================================== */
+      function clamp(min, max, val) { return Math.max(min, Math.min(max, val)); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.toastBox.classList.remove('show'); }, 2600);
+      }
+
+      function loadState() {
+        let rawData = safeStorage.get(DATA_KEY) || safeStorage.get(OLD_DATA_KEY);
+        if (rawData) {
+          try {
+            const parsed = JSON.parse(rawData);
+            if (parsed && Array.isArray(parsed.sessions) && Array.isArray(parsed.items)) {
+              parsed.items.forEach(function (it) {
+                if (typeof it.mastered !== 'boolean') it.mastered = false;
+              });
+              state.data = parsed;
+              saveData();
+            }
+          } catch (e) {}
+        }
+
+        let rawSet = safeStorage.get(SETTINGS_KEY) || safeStorage.get(OLD_SETTINGS_KEY);
+        if (rawSet) {
+          try {
+            const parsedSet = JSON.parse(rawSet);
+            if (parsedSet && typeof parsedSet === 'object') {
+              state.settings = Object.assign({}, defaultSettings, parsedSet);
+            }
+          } catch (e) {}
+        }
+      }
+
+      function saveData() { safeStorage.set(DATA_KEY, JSON.stringify(state.data)); }
+      function saveSettings() { safeStorage.set(SETTINGS_KEY, JSON.stringify(state.settings)); }
+
+      function applyLayoutSettings() {
+        const isInline = state.settings.dockMode === 'inline';
+        el.appShell.classList.toggle('dock-inline', isInline);
+        if (isInline) {
+          if (el.playerControlsRow.parentElement !== el.inlinePlayerHost) {
+            el.inlinePlayerHost.appendChild(el.playerControlsRow);
+          }
+        } else {
+          if (el.playerControlsRow.parentElement !== el.bottomDock) {
+            el.bottomDock.appendChild(el.playerControlsRow);
+          }
+        }
+        document.documentElement.style.setProperty('--extra-bottom-pad', (Number(state.settings.extraBottomPad) || 0) + 'px');
+      }
+
+      function clearTimers() { while (state.timers.length) clearTimeout(state.timers.pop()); }
+      function setTimer(fn, ms) { const id = setTimeout(fn, ms); state.timers.push(id); return id; }
+      function abortRun() {
+        state.runId += 1;
+        clearTimers();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      function openModal(m) { m.classList.add('open'); }
+      function closeModal(m) { m.classList.remove('open'); }
+      function closeAllModals() {
+        [el.settingsModal, el.addModal, el.sessionModal, el.importModeModal, el.confirmModal].forEach(closeModal);
+      }
+
+      function askConfirm(msg, onOk) {
+        el.confirmMessage.textContent = msg;
+        state.pendingConfirmAction = onOk;
+        openModal(el.confirmModal);
+      }
+
+      /* ======================================================================
+         6. جلب العناصر وتصفيتها (حسب الحصة + النوع + فلتر المتقنة)
+         ====================================================================== */
+      function getSessionById(id) {
+        return state.data.sessions.find(function (s) { return s.id === id; }) || null;
+      }
+
+      function getSessionScopeItems() {
+        return state.activeSessionId === 'all'
+          ? state.data.items.slice()
+          : state.data.items.filter(function (it) { return it.sessionId === state.activeSessionId; });
+      }
+
+      function getFilteredPlaylist() {
+        let list = getSessionScopeItems();
+        if (state.typeFilter !== 'all') {
+          list = list.filter(function (it) { return it.type === state.typeFilter; });
+        }
+        if (state.hideMastered) {
+          list = list.filter(function (it) { return !it.mastered; });
+        }
+        if (state.settings.vocabFirst) {
+          list.sort(function (a, b) {
+            if (a.type === b.type) return 0;
+            return a.type === 'vocab' ? -1 : 1;
+          });
+        }
+        return list;
+      }
+
+      /* ======================================================================
+         7. محرك الأصوات الصارم (de-DE فقط بدون تراجع للإنجليزية)
+         ====================================================================== */
+      function rankDeVoice(v) {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        let score = 0;
+        if (name.indexOf('google deutsch') !== -1) score += 100;
+        if (name.indexOf('katja') !== -1 || name.indexOf('conrad') !== -1) score += 90;
+        if (name.indexOf('anna') !== -1) score += 80;
+        if (name.indexOf('natural') !== -1 || name.indexOf('neural') !== -1) score += 35;
+        if (lang === 'de-de') score += 30;
+        else if (lang.startsWith('de')) score += 15;
+        return score;
+      }
+
+      function isVisualModeActive() {
+        return state.settings.forceVisualMode || !synth || state.deVoices.length === 0;
+      }
+
+      function updateVoiceDiagUI() {
+        const hasDe = synth && state.deVoices.length > 0;
+        const hasAr = synth && state.arVoices.length > 0;
+        el.visualModeSwitch.classList.toggle('on', Boolean(state.settings.forceVisualMode));
+        el.settingsWarnDot.classList.toggle('visible', !hasDe);
+
+        if (!synth) {
+          el.voiceDiagBox.className = 'diag-box warn';
+          el.voiceDiagBox.innerHTML = '⚠️ المتصفح لا يدعم <strong>speechSynthesis</strong>. تم تفعيل <strong>الوضع البصري المؤقّت</strong> تلقائياً.';
+        } else if (!hasDe) {
+          el.voiceDiagBox.className = 'diag-box warn';
+          el.voiceDiagBox.innerHTML = '⚠️ تم اكتشاف <strong>0 صوت ألماني (de)</strong>. لحماية النطق من اللكنة الإنجليزية، يعمل التطبيق في <strong>الوضع البصري المؤقّت</strong> تلقائياً.';
+        } else {
+          el.voiceDiagBox.className = 'diag-box';
+          el.voiceDiagBox.innerHTML = '✅ محرك النطق جاهز: <strong>' + state.deVoices.length + ' صوت ألماني (de)</strong> • ' + (hasAr ? ('<strong>' + state.arVoices.length + ' صوت عربي</strong>') : 'العربي: عرض بصري + نغمة');
+        }
+      }
+
+      function refreshVoices(isFinal) {
+        if (!synth) {
+          state.deVoices = [];
+          state.arVoices = [];
+          el.deVoiceSelect.innerHTML = '<option value="">غير مدعوم</option>';
+          el.arVoiceSelect.innerHTML = '<option value="visual_chime">عرض بصري + نغمة لطيفة</option>';
+          updateVoiceDiagUI();
+          return;
+        }
+        let all = [];
+        try { all = synth.getVoices() || []; } catch (e) {}
+        if (all.length === 0 && !isFinal) return;
+
+        state.deVoices = all.filter(function (v) { return v.lang && v.lang.toLowerCase().startsWith('de'); })
+          .sort(function (a, b) { return rankDeVoice(b) - rankDeVoice(a); });
+
+        el.deVoiceSelect.innerHTML = '';
+        if (state.deVoices.length === 0) {
+          const o = document.createElement('option');
+          o.value = '';
+          o.textContent = '⚠️ لا يوجد صوت ألماني (de-DE)';
+          el.deVoiceSelect.appendChild(o);
+          state.settings.deVoiceURI = '';
+        } else {
+          state.deVoices.forEach(function (v) {
+            const o = document.createElement('option');
+            o.value = v.voiceURI;
+            o.textContent = v.name + ' (' + v.lang + ')';
+            el.deVoiceSelect.appendChild(o);
+          });
+          if (!state.deVoices.some(function (v) { return v.voiceURI === state.settings.deVoiceURI; })) {
+            state.settings.deVoiceURI = state.deVoices[0].voiceURI;
+          }
+          el.deVoiceSelect.value = state.settings.deVoiceURI;
+        }
+
+        state.arVoices = all.filter(function (v) { return v.lang && v.lang.toLowerCase().startsWith('ar'); });
+        el.arVoiceSelect.innerHTML = '<option value="visual_chime">عرض بصري + نغمة لطيفة (بدون صوت)</option>';
+        state.arVoices.forEach(function (v) {
+          const o = document.createElement('option');
+          o.value = v.voiceURI;
+          o.textContent = v.name + ' (' + v.lang + ')';
+          el.arVoiceSelect.appendChild(o);
+        });
+        if (state.settings.arVoiceURI !== 'visual_chime' && !state.arVoices.some(function (v) { return v.voiceURI === state.settings.arVoiceURI; })) {
+          state.settings.arVoiceURI = state.arVoices.length > 0 ? state.arVoices[0].voiceURI : 'visual_chime';
+        }
+        el.arVoiceSelect.value = state.settings.arVoiceURI;
+        updateVoiceDiagUI();
+      }
+
+      function initVoices() {
+        if (!synth) { updateVoiceDiagUI(); return; }
+        refreshVoices(false);
+        try { synth.onvoiceschanged = function () { refreshVoices(false); }; } catch (e) {}
+        let elapsed = 0;
+        const poll = setInterval(function () {
+          elapsed += 250;
+          const isFinal = elapsed >= 3000;
+          refreshVoices(isFinal);
+          if (state.deVoices.length > 0 || isFinal) clearInterval(poll);
+        }, 250);
+      }
+
+      function getDeVoice() {
+        if (!synth || state.deVoices.length === 0) return null;
+        return state.deVoices.find(function (v) { return v.voiceURI === state.settings.deVoiceURI; }) || state.deVoices[0];
+      }
+
+      function getArVoice() {
+        if (!synth || state.settings.arVoiceURI === 'visual_chime' || state.arVoices.length === 0) return null;
+        return state.arVoices.find(function (v) { return v.voiceURI === state.settings.arVoiceURI; }) || null;
+      }
+
+      /* ======================================================================
+         8. خوارزمية الصمت المتناسب + محرك النطق
+         ====================================================================== */
+      function computeAdaptivePauseMs(text, actualSpeechMs) {
+        const mult = Number(state.settings.pauseMultiplier) || 1.25;
+        if (typeof actualSpeechMs === 'number' && actualSpeechMs > 400) {
+          return Math.round(clamp(1600, 14000, actualSpeechMs * mult + 600));
+        }
+        const trimmed = (text || '').trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 1;
+        const chars = trimmed.length;
+        return clamp(1800, 12000, Math.round((1000 + words * 450 + chars * 30) * (mult / 1.25)));
+      }
+
+      function runCountdown(durationMs, myRunId, phaseClass, showBar) {
+        return new Promise(function (resolve) {
+          if (myRunId !== state.runId) { resolve(false); return; }
+          const start = Date.now();
+          if (showBar) {
+            el.progressFill.className = 'progress-fill ' + phaseClass;
+            el.progressFill.style.width = '100%';
+          }
+          function tick() {
+            if (myRunId !== state.runId) { resolve(false); return; }
+            const rem = Math.max(0, durationMs - (Date.now() - start));
+            if (showBar) {
+              el.progressFill.style.width = ((rem / durationMs) * 100).toFixed(1) + '%';
+              el.countdownLabel.textContent = (rem / 1000).toFixed(1) + 's';
+            }
+            if (rem <= 0) {
+              if (showBar) {
+                el.progressFill.style.width = '0%';
+                el.countdownLabel.textContent = '';
+              }
+              resolve(true);
+            } else {
+              setTimer(tick, 50);
+            }
+          }
+          tick();
+        });
+      }
+
+      function speakGerman(text, rate, myRunId) {
+        const deVoice = getDeVoice();
+        if (isVisualModeActive() || !deVoice) {
+          playChime('de');
+          const ms = clamp(1600, 4800, Math.round((text.length * 55) / (rate || 1)));
+          return runCountdown(ms, myRunId, 'phase-blue', true).then(function (ok) { return { ok: ok, actualMs: 0 }; });
+        }
+        return new Promise(function (resolve) {
+          if (myRunId !== state.runId) { resolve({ ok: false, actualMs: 0 }); return; }
+          try {
+            if (synth.speaking || synth.pending) synth.cancel();
+            setTimer(function () {
+              if (myRunId !== state.runId) { resolve({ ok: false, actualMs: 0 }); return; }
+              try {
+                const u = new SpeechSynthesisUtterance(text);
+                u.voice = deVoice;
+                u.lang = 'de-DE';
+                u.rate = rate;
+                let startedAt = 0, done = false;
+                function finish(ok) {
+                  if (done) return;
+                  done = true;
+                  resolve({ ok: ok && myRunId === state.runId, actualMs: startedAt > 0 ? (Date.now() - startedAt) : 0 });
+                }
+                u.onstart = function () { startedAt = Date.now(); };
+                u.onend = function () { finish(true); };
+                u.onerror = function () { finish(true); };
+                setTimer(function () { finish(true); }, Math.max(9000, text.length * 200));
+                synth.speak(u);
+              } catch (e) { playChime('de'); resolve({ ok: myRunId === state.runId, actualMs: 0 }); }
+            }, 45);
+          } catch (e) { playChime('de'); resolve({ ok: myRunId === state.runId, actualMs: 0 }); }
+        });
+      }
+
+      function speakArabic(text, myRunId) {
+        const arVoice = getArVoice();
+        if (!arVoice || isVisualModeActive()) {
+          playChime('ar');
+          return runCountdown(clamp(1300, 2500, text.length * 36), myRunId, 'phase-blue', false);
+        }
+        return new Promise(function (resolve) {
+          if (myRunId !== state.runId) { resolve(false); return; }
+          try {
+            if (synth.speaking || synth.pending) synth.cancel();
+            setTimer(function () {
+              if (myRunId !== state.runId) { resolve(false); return; }
+              try {
+                const u = new SpeechSynthesisUtterance(text);
+                u.voice = arVoice;
+                u.lang = arVoice.lang || 'ar-SA';
+                u.rate = 1.0;
+                let done = false;
+                function finish(ok) { if (done) return; done = true; resolve(ok && myRunId === state.runId); }
+                u.onend = function () { finish(true); };
+                u.onerror = function () { finish(true); };
+                setTimer(function () { finish(true); }, Math.max(7000, text.length * 170));
+                synth.speak(u);
+              } catch (e) { playChime('ar'); resolve(myRunId === state.runId); }
+            }, 45);
+          } catch (e) { playChime('ar'); resolve(myRunId === state.runId); }
+        });
+      }
+
+      /* ======================================================================
+         9. تحديث الواجهة (Render Functions)
+         ====================================================================== */
+      function setPhaseUI(phaseClass, text, repText, staticPct) {
+        el.trainingCard.className = 'training-card' + (phaseClass ? ' ' + phaseClass : '');
+        el.phasePill.className = 'phase-pill' + (phaseClass ? ' ' + phaseClass : '');
+        el.phasePillText.textContent = text;
+        if (repText) {
+          el.cardRepBadge.textContent = repText;
+          el.cardRepBadge.style.display = 'inline-block';
+        } else {
+          el.cardRepBadge.style.display = 'none';
+        }
+        if (typeof staticPct === 'number') {
+          el.progressFill.className = 'progress-fill ' + (phaseClass || 'phase-blue');
+          el.progressFill.style.width = staticPct + '%';
+          el.countdownLabel.textContent = '';
+        }
+      }
+
+      function applyMaskUI() {
+        const masked = state.hideGermanInRecall && state.germanMaskedNow;
+        el.cardGermanText.classList.toggle('masked', masked);
+        el.maskHint.classList.toggle('visible', masked);
+      }
+
+      function syncPlayButton() {
+        el.playSvg.style.display = state.isPlaying ? 'none' : 'block';
+        el.pauseSvg.style.display = state.isPlaying ? 'block' : 'none';
+      }
+
+      function renderSessionsBar() {
+        el.sessionsScroll.innerHTML = '';
+
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'session-chip' + (state.activeSessionId === 'all' ? ' active' : '');
+        allBtn.textContent = 'الكل (' + state.data.items.length + ')';
+        allBtn.addEventListener('click', function () { selectSession('all'); });
+        el.sessionsScroll.appendChild(allBtn);
+
+        state.data.sessions.forEach(function (s) {
+          const cnt = state.data.items.filter(function (i) { return i.sessionId === s.id; }).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'session-chip' + (state.activeSessionId === s.id ? ' active' : '');
+          btn.textContent = 'حصة #' + s.sessionNumber + ' (' + cnt + ')';
+          btn.addEventListener('click', function () { selectSession(s.id); });
+          el.sessionsScroll.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'session-chip new-chip';
+        addBtn.textContent = '+ حصة جديدة';
+        addBtn.addEventListener('click', function () { openSessionModal(null); });
+        el.sessionsScroll.appendChild(addBtn);
+
+        if (state.activeSessionId === 'all') {
+          el.sessionMetaBar.style.display = 'none';
+        } else {
+          const s = getSessionById(state.activeSessionId);
+          if (s) {
+            el.sessionMetaTitle.textContent = 'حصة #' + s.sessionNumber + (s.title ? ': ' + s.title : '');
+            el.sessionMetaBar.style.display = 'flex';
+          } else {
+            el.sessionMetaBar.style.display = 'none';
+          }
+        }
+      }
+
+      function renderMasterySummary() {
+        const scope = getSessionScopeItems();
+        const total = scope.length;
+        const mastered = scope.filter(function (i) { return i.mastered; }).length;
+        const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+        const s = state.activeSessionId === 'all' ? null : getSessionById(state.activeSessionId);
+        el.masterySessionLabel.textContent = s ? ('إتقان حصة #' + s.sessionNumber) : 'إتقان جميع الحصص';
+        el.masteryCountPill.textContent = 'متقن: ' + mastered + ' / ' + total + ' (' + pct + '%)';
+        el.masteryBarFill.style.width = pct + '%';
+      }
+
+      function renderActiveCard() {
+        const list = getFilteredPlaylist();
+        if (list.length === 0) {
+          el.cardSessionBadge.textContent = '—';
+          el.cardTypeBadge.textContent = '—';
+          el.cardTypeBadge.className = 'badge';
+          el.cardCounterBadge.textContent = '0 / 0';
+          el.cardMasterBtn.style.visibility = 'hidden';
+          const scope = getSessionScopeItems();
+          if (scope.length > 0 && state.hideMastered) {
+            el.cardArabicText.textContent = '🎉 أحسنت! لقد أتقنت جميع عناصر هذه القائمة';
+            el.cardGermanText.textContent = 'Alle Einträge gemeistert!';
+          } else {
+            el.cardArabicText.textContent = 'لا توجد عناصر مطابقة للفلتر الحالي';
+            el.cardGermanText.textContent = 'اضغط "+ إضافة" لإدخال تعابيرك';
+          }
+          return;
+        }
+
+        if (state.currentIndex >= list.length) state.currentIndex = 0;
+        const item = list[state.currentIndex];
+        const sess = getSessionById(item.sessionId);
+
+        el.cardSessionBadge.textContent = sess ? ('حصة #' + sess.sessionNumber) : 'حصة';
+        el.cardTypeBadge.textContent = item.type === 'vocab' ? 'مفردة' : 'جملة';
+        el.cardTypeBadge.className = 'badge ' + (item.type === 'vocab' ? 'badge-vocab' : 'badge-sentence');
+        el.cardCounterBadge.textContent = (state.currentIndex + 1) + ' / ' + list.length;
+
+        el.cardMasterBtn.style.visibility = 'visible';
+        el.cardMasterBtn.classList.toggle('mastered', Boolean(item.mastered));
+        el.cardMasterText.textContent = item.mastered ? 'متقنة ✓' : 'تحديد كمتقنة';
+
+        el.cardArabicText.textContent = item.ar;
+        el.cardGermanText.textContent = item.de;
+        applyMaskUI();
+      }
+
+      function renderPlaylist() {
+        const list = getFilteredPlaylist();
+        el.itemsList.innerHTML = '';
+
+        if (list.length === 0) {
+          const scope = getSessionScopeItems();
+          if (scope.length > 0 && state.hideMastered) {
+            el.itemsList.innerHTML = '<div class="empty-state">🎉 <strong>عمل رائع!</strong> جميع العناصر في هذه الحصة موسومة كمتقنة.<br>أوقف فلتر <strong>«إخفاء المتقنة»</strong> لمراجعتها مرة أخرى.</div>';
+          } else {
+            el.itemsList.innerHTML = '<div class="empty-state">لا توجد عناصر هنا بعد.<br>اضغط على <strong>«+ إضافة»</strong> لاستيراد جملك ومفرداتك دفعة واحدة.</div>';
+          }
+          return;
+        }
+
+        list.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'item-card' + (idx === state.currentIndex ? ' active' : '') + (item.mastered ? ' is-mastered' : '');
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('.item-mini-btn')) return;
+            startAtIndex(idx);
+          });
+
+          const num = document.createElement('div');
+          num.className = 'item-index ltr';
+          num.textContent = (idx === state.currentIndex && state.isPlaying) ? '▶' : String(idx + 1);
+
+          const body = document.createElement('div');
+          body.className = 'item-body';
+
+          const meta = document.createElement('div');
+          meta.className = 'item-meta-line';
+          const tTag = document.createElement('span');
+          tTag.className = 'item-tag ' + (item.type === 'vocab' ? 'vocab' : 'sentence');
+          tTag.textContent = item.type === 'vocab' ? 'مفردة' : 'جملة';
+          meta.appendChild(tTag);
+
+          if (state.activeSessionId === 'all') {
+            const s = getSessionById(item.sessionId);
+            if (s) {
+              const sTag = document.createElement('span');
+              sTag.className = 'item-tag sess';
+              sTag.textContent = 'حصة #' + s.sessionNumber;
+              meta.appendChild(sTag);
+            }
+          }
+
+          const arDiv = document.createElement('div');
+          arDiv.className = 'item-ar';
+          arDiv.textContent = item.ar;
+
+          const deDiv = document.createElement('div');
+          deDiv.className = 'item-de ltr';
+          deDiv.setAttribute('lang', 'de');
+          deDiv.textContent = item.de;
+
+          body.appendChild(meta);
+          body.appendChild(arDiv);
+          body.appendChild(deDiv);
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const mBtn = document.createElement('button');
+          mBtn.type = 'button';
+          mBtn.className = 'item-mini-btn' + (item.mastered ? ' master-on' : '');
+          mBtn.title = item.mastered ? 'إلغاء الإتقان' : 'وسم كمتقنة';
+          mBtn.textContent = '✓';
+          mBtn.addEventListener('click', function () { toggleItemMastered(item.id); });
+
+          const eBtn = document.createElement('button');
+          eBtn.type = 'button';
+          eBtn.className = 'item-mini-btn';
+          eBtn.title = 'تعديل';
+          eBtn.textContent = '✎';
+          eBtn.addEventListener('click', function () { openAddModal('single', item); });
+
+          const dBtn = document.createElement('button');
+          dBtn.type = 'button';
+          dBtn.className = 'item-mini-btn del';
+          dBtn.title = 'حذف';
+          dBtn.textContent = '🗑';
+          dBtn.addEventListener('click', function () {
+            askConfirm('هل تريد حذف هذا التعبير نهائياً؟', function () {
+              if (state.isPlaying) pausePlayback();
+              state.data.items = state.data.items.filter(function (x) { return x.id !== item.id; });
+              saveData();
+              renderAll();
+              showToast('تم حذف العنصر');
+            });
+          });
+
+          actions.appendChild(mBtn);
+          actions.appendChild(eBtn);
+          actions.appendChild(dBtn);
+
+          card.appendChild(num);
+          card.appendChild(body);
+          card.appendChild(actions);
+          el.itemsList.appendChild(card);
+        });
+      }
+
+      function syncHeaderSummary() {
+        const modeTxt = state.mode === 'shadowing' ? 'تدريب وترديد' : 'استماع مستمر';
+        el.headerModeSub.textContent = modeTxt + ' • ' + state.settings.repetitions + ' تكرارات';
+      }
+
+      function renderAll() {
+        syncHeaderSummary();
+        renderSessionsBar();
+        renderMasterySummary();
+        renderActiveCard();
+        renderPlaylist();
+      }
+
+      function toggleItemMastered(itemId) {
+        const it = state.data.items.find(function (x) { return x.id === itemId; });
+        if (!it) return;
+        it.mastered = !it.mastered;
+        saveData();
+        showToast(it.mastered ? '✓ تم وسم التعبير كمتقن' : 'تم إلغاء وسم الإتقان');
+        if (state.hideMastered && it.mastered && state.isPlaying) {
+          pausePlayback();
+        }
+        renderAll();
+      }
+
+      /* ======================================================================
+         10. محرك التشغيل (Playback Loop)
+         ====================================================================== */
+      async function startAtIndex(index) {
+        const list = getFilteredPlaylist();
+        if (list.length === 0) {
+          showToast('لا توجد عناصر للتشغيل');
+          return;
+        }
+        abortRun();
+        const myRunId = state.runId;
+        state.currentIndex = clamp(0, list.length - 1, index);
+        state.isPlaying = true;
+        syncPlayButton();
+        requestWakeLock();
+        renderActiveCard();
+        renderPlaylist();
+
+        const item = list[state.currentIndex];
+        const reps = clamp(1, 5, Number(state.settings.repetitions) || 3);
+        const slowFirst = Boolean(state.settings.slowFirst);
+        const slowRate = Number(state.settings.slowRate) || 0.85;
+        const normalRate = Number(state.settings.normalRate) || 1.0;
+        const recallMs = Math.round((Number(state.settings.recallSeconds) || 2.5) * 1000);
+
+        if (state.mode === 'shadowing') {
+          state.germanMaskedNow = true;
+          applyMaskUI();
+          setPhaseUI('phase-blue', '🎧 استماع: المعنى بالعربية...', '', 12);
+          if (!(await speakArabic(item.ar, myRunId))) return;
+
+          setPhaseUI('phase-amber', '🧠 استرجاع نشط: حاول التذكر الآن!', '', null);
+          if (!(await runCountdown(recallMs, myRunId, 'phase-amber', true))) return;
+
+          state.germanMaskedNow = false;
+          applyMaskUI();
+
+          let lastNormalMs = 0;
+          for (let r = 1; r <= reps; r++) {
+            const repLbl = 'تكرار ' + r + '/' + reps;
+            const isSlow = (r === 1 && reps >= 2 && slowFirst);
+            const rate = isSlow ? slowRate : normalRate;
+
+            setPhaseUI('phase-blue', isSlow ? ('🎧 استماع بطيء (' + rate.toFixed(2) + 'x)') : ('🎧 استماع طبيعي (' + rate.toFixed(2) + 'x)'), repLbl, Math.round((r / reps) * 80));
+            const res = await speakGerman(item.de, rate, myRunId);
+            if (!res.ok) return;
+            if (!isSlow && res.actualMs > 400) lastNormalMs = res.actualMs;
+
+            const needsPause = (reps === 1) || (reps === 2 && r === 2) || (reps >= 3 && r >= 2 && r < reps);
+            if (needsPause) {
+              const pMs = computeAdaptivePauseMs(item.de, lastNormalMs);
+              playChime('shadow');
+              setPhaseUI('phase-emerald', '🗣️ دورك للترديد بصوت مرتفع — ' + (pMs / 1000).toFixed(1) + 's', repLbl, null);
+              if (!(await runCountdown(pMs, myRunId, 'phase-emerald', true))) return;
+            } else if (r < reps) {
+              if (!(await runCountdown(600, myRunId, 'phase-blue', false))) return;
+            }
+          }
+        } else {
+          state.germanMaskedNow = false;
+          applyMaskUI();
+          setPhaseUI('phase-blue', '🎧 استماع مستمر: المعنى بالعربية', '', 15);
+          if (!(await speakArabic(item.ar, myRunId))) return;
+          if (!(await runCountdown(550, myRunId, 'phase-blue', false))) return;
+          for (let r = 1; r <= reps; r++) {
+            setPhaseUI('phase-blue', '🎧 استماع مستمر: الألمانية', 'تكرار ' + r + '/' + reps, Math.round((r / reps) * 95));
+            const res = await speakGerman(item.de, normalRate, myRunId);
+            if (!res.ok) return;
+            if (r < reps && !(await runCountdown(600, myRunId, 'phase-blue', false))) return;
+          }
+        }
+
+        if (!(await runCountdown(750, myRunId, 'phase-blue', false))) return;
+        if (myRunId !== state.runId) return;
+
+        const refreshed = getFilteredPlaylist();
+        if (state.currentIndex + 1 < refreshed.length) {
+          startAtIndex(state.currentIndex + 1);
+        } else {
+          state.isPlaying = false;
+          state.germanMaskedNow = false;
+          applyMaskUI();
+          syncPlayButton();
+          releaseWakeLock();
+          setPhaseUI('phase-emerald', '🎉 أحسنت! اكتملت القائمة بالكامل', '', 100);
+          renderPlaylist();
+        }
+      }
+
+      function pausePlayback() {
+        abortRun();
+        state.isPlaying = false;
+        state.germanMaskedNow = false;
+        applyMaskUI();
+        syncPlayButton();
+        releaseWakeLock();
+        setPhaseUI('', '⏸️ متوقف مؤقتاً — اضغط تشغيل للمتابعة', '', 0);
+        renderPlaylist();
+      }
+
+      function selectSession(id) {
+        if (state.isPlaying) pausePlayback();
+        state.activeSessionId = id;
+        state.currentIndex = 0;
+        renderAll();
+        setPhaseUI('', 'جاهز للتدريب — اضغط تشغيل', '', 0);
+      }
+
+      /* ======================================================================
+         11. محلل الإدخال الجماعي الذكي (Bulk Paste Parser)
+         ====================================================================== */
+      let bulkTypeMode = 'auto'; // 'auto' | 'sentence' | 'vocab'
+      let singleTypeMode = 'vocab';
+
+      function parseBulkText(raw) {
+        const lines = (raw || '').split(/\r?\n/);
+        const results = [];
+        const delimiters = ['|', '\t', ' — ', ' - ', ' : '];
+
+        lines.forEach(function (line) {
+          let clean = line.trim();
+          if (!clean) return;
+          // إزالة الترقيم أو الشرطات في بداية السطر مثل "1. " أو "- "
+          clean = clean.replace(/^(\d+[\.\)\-]\s*|[\-\•\*]\s+)/, '').trim();
+          if (!clean) return;
+
+          let ar = '', de = '';
+          for (let i = 0; i < delimiters.length; i++) {
+            const sep = delimiters[i];
+            const idx = clean.indexOf(sep);
+            if (idx !== -1) {
+              ar = clean.slice(0, idx).trim();
+              de = clean.slice(idx + sep.length).trim();
+              break;
+            }
+          }
+          if (!ar || !de) return;
+
+          let type = bulkTypeMode;
+          if (type === 'auto') {
+            const deWords = de.split(/\s+/).filter(Boolean).length;
+            type = deWords <= 3 ? 'vocab' : 'sentence';
+          }
+          results.push({ ar: ar, de: de, type: type });
+        });
+        return results;
+      }
+
+      function updateBulkPreview() {
+        const parsed = parseBulkText(el.bulkTextarea.value);
+        el.bulkParsedBadge.textContent = parsed.length + ' عنصر جاهز';
+        if (parsed.length === 0) {
+          el.bulkPreviewBox.style.display = 'none';
+          el.bulkPreviewBox.innerHTML = '';
+          return;
+        }
+        el.bulkPreviewBox.style.display = 'flex';
+        el.bulkPreviewBox.innerHTML = '<div style="color:var(--text-muted); font-weight:700;">معاينة أول ' + Math.min(3, parsed.length) + ' عناصر:</div>';
+        parsed.slice(0, 3).forEach(function (p) {
+          const row = document.createElement('div');
+          row.className = 'bulk-preview-item';
+          row.innerHTML = '<div style="color:var(--text-secondary);">' + escapeHtml(p.ar) + ' <span style="color:var(--emerald);">(' + (p.type === 'vocab' ? 'مفردة' : 'جملة') + ')</span></div>' +
+            '<div class="ltr" style="color:#fff; font-weight:700; text-align:right;">' + escapeHtml(p.de) + '</div>';
+          el.bulkPreviewBox.appendChild(row);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function switchAddTab(tab) {
+        el.addModalTabs.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        el.bulkForm.style.display = tab === 'bulk' ? 'flex' : 'none';
+        el.singleForm.style.display = tab === 'single' ? 'flex' : 'none';
+      }
+
+      function populateSessionDropdowns() {
+        el.bulkSessionSelect.innerHTML = '';
+        el.singleSessionSelect.innerHTML = '';
+        state.data.sessions.forEach(function (s) {
+          const txt = 'حصة #' + s.sessionNumber + (s.title ? ' — ' + s.title : '');
+          const o1 = document.createElement('option'); o1.value = s.id; o1.textContent = txt;
+          const o2 = document.createElement('option'); o2.value = s.id; o2.textContent = txt;
+          el.bulkSessionSelect.appendChild(o1);
+          el.singleSessionSelect.appendChild(o2);
+        });
+        const newOpt = document.createElement('option');
+        newOpt.value = '__new__';
+        newOpt.textContent = '+ إنشاء حصة جديدة الآن...';
+        el.bulkSessionSelect.appendChild(newOpt);
+      }
+
+      function openAddModal(defaultTab, editItem) {
+        populateSessionDropdowns();
+        const defSess = state.activeSessionId !== 'all'
+          ? state.activeSessionId
+          : (state.data.sessions[state.data.sessions.length - 1] ? state.data.sessions[state.data.sessions.length - 1].id : '');
+
+        el.bulkSessionSelect.value = defSess;
+        el.bulkNewSessionRow.style.display = 'none';
+        el.bulkNewSessionTitle.value = '';
+
+        if (editItem) {
+          el.addModalTitle.textContent = '✏️ تعديل العنصر';
+          el.editItemId.value = editItem.id;
+          el.singleSessionSelect.value = editItem.sessionId;
+          setSingleType(editItem.type);
+          el.singleArInput.value = editItem.ar;
+          el.singleDeInput.value = editItem.de;
+          switchAddTab('single');
+        } else {
+          el.addModalTitle.textContent = '➕ إضافة مفردات وجمل';
+          el.editItemId.value = '';
+          el.singleSessionSelect.value = defSess;
+          setSingleType('sentence');
+          el.singleArInput.value = '';
+          el.singleDeInput.value = '';
+          el.bulkTextarea.value = '';
+          updateBulkPreview();
+          switchAddTab(defaultTab || 'bulk');
+        }
+        openModal(el.addModal);
+      }
+
+      function setSingleType(t) {
+        singleTypeMode = t;
+        el.singleTypeSeg.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-stype') === t);
+        });
+      }
+
+      function openSessionModal(sessObj) {
+        if (sessObj) {
+          el.sessionModalTitle.textContent = '✏️ تعديل اسم حصة #' + sessObj.sessionNumber;
+          el.editSessionId.value = sessObj.id;
+          el.sessionTitleInput.value = sessObj.title || '';
+        } else {
+          const nextNum = state.data.sessions.reduce(function (m, s) { return Math.max(m, s.sessionNumber); }, 0) + 1;
+          el.sessionModalTitle.textContent = '📁 إضافة حصة #' + nextNum;
+          el.editSessionId.value = '';
+          el.sessionTitleInput.value = '';
+        }
+        openModal(el.sessionModal);
+      }
+
+      /* ======================================================================
+         12. النسخ الاحتياطي JSON وتصدير TXT
+         ====================================================================== */
+      function exportJsonBackup() {
+        try {
+          const payload = {
+            app: 'flüssiger',
+            version: '2.2',
+            exportedAt: new Date().toISOString(),
+            data: state.data,
+            settings: state.settings
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'fluessiger_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('✓ تم تصدير النسخة الاحتياطية (.json)');
+        } catch (e) {
+          showToast('تعذّر تصدير الملف');
+        }
+      }
+
+      function handleImportJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const d = parsed.data || parsed;
+            if (!d || !Array.isArray(d.sessions) || !Array.isArray(d.items)) {
+              showToast('⚠️ ملف JSON غير صالح');
+              return;
+            }
+            state.pendingImportPayload = { data: d, settings: parsed.settings || null };
+            el.importSummaryText.textContent = 'تم العثور على ' + d.sessions.length + ' حصص و ' + d.items.length + ' عنصر. كيف تود استيرادها؟';
+            openModal(el.importModeModal);
+          } catch (e) {
+            showToast('⚠️ تعذّر قراءة ملف JSON');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function applyImport(mode) {
+        const payload = state.pendingImportPayload;
+        if (!payload) return;
+        if (state.isPlaying) pausePlayback();
+
+        if (mode === 'replace') {
+          state.data = payload.data;
+          if (payload.settings) state.settings = Object.assign({}, defaultSettings, payload.settings);
+          state.activeSessionId = 'all';
+          state.currentIndex = 0;
+          showToast('✓ تم استبدال البيانات بنجاح');
+        } else {
+          // دمج ذكي بدون تكرار المعرفات
+          const existingSessIds = new Set(state.data.sessions.map(function (s) { return s.id; }));
+          const idMap = {};
+          let maxNum = state.data.sessions.reduce(function (m, s) { return Math.max(m, s.sessionNumber); }, 0);
+          payload.data.sessions.forEach(function (s) {
+            if (existingSessIds.has(s.id)) {
+              const newId = 'sess_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+              idMap[s.id] = newId;
+              maxNum += 1;
+              state.data.sessions.push({ id: newId, sessionNumber: maxNum, title: s.title, date: s.date });
+            } else {
+              idMap[s.id] = s.id;
+              state.data.sessions.push(s);
+            }
+          });
+          payload.data.items.forEach(function (it) {
+            state.data.items.push({
+              id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+              sessionId: idMap[it.sessionId] || state.data.sessions[0].id,
+              type: it.type === 'vocab' ? 'vocab' : 'sentence',
+              ar: it.ar,
+              de: it.de,
+              mastered: Boolean(it.mastered)
+            });
+          });
+          showToast('✓ تم دمج البيانات بنجاح');
+        }
+        saveData();
+        saveSettings();
+        applyLayoutSettings();
+        syncSettingsUI();
+        renderAll();
+        closeModal(el.importModeModal);
+        state.pendingImportPayload = null;
+      }
+
+      function buildSessionTxt() {
+        const list = getFilteredPlaylist();
+        const lines = [];
+        list.forEach(function (it) {
+          lines.push(it.ar);
+          for (let i = 0; i < state.settings.repetitions; i++) lines.push(it.de);
+          lines.push('');
+        });
+        return lines.join('\n');
+      }
+
+      function copyTxt() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = buildSessionTxt();
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { showToast('✓ تم نسخ النص للتدريب'); return; }
+        } catch (e) {}
+        showToast('تعذّر النسخ التلقائي');
+      }
+
+      function downloadTxt() {
+        try {
+          const blob = new Blob(['\uFEFF' + buildSessionTxt()], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'fluessiger_phrases.txt';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('✓ تم تحميل الملف النصي');
+        } catch (e) {}
+      }
+
+      /* ======================================================================
+         13. مزامنة الإعدادات وربط جميع الأحداث + اختصارات لوحة المفاتيح
+         ====================================================================== */
+      function syncSettingsUI() {
+        el.repSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-rep')) === Number(state.settings.repetitions));
+        });
+        el.slowFirstSwitch.classList.toggle('on', Boolean(state.settings.slowFirst));
+        el.slowRateSlider.value = state.settings.slowRate;
+        el.slowRateVal.textContent = Number(state.settings.slowRate).toFixed(2) + 'x';
+        el.normalRateSlider.value = state.settings.normalRate;
+        el.normalRateVal.textContent = Number(state.settings.normalRate).toFixed(2) + 'x';
+        el.pauseMultSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-mult')) === Number(state.settings.pauseMultiplier));
+        });
+        el.recallSlider.value = state.settings.recallSeconds;
+        el.recallVal.textContent = Number(state.settings.recallSeconds).toFixed(1) + 's';
+        el.vocabFirstSwitch.classList.toggle('on', Boolean(state.settings.vocabFirst));
+        el.visualModeSwitch.classList.toggle('on', Boolean(state.settings.forceVisualMode));
+        el.dockModeSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-dock') === state.settings.dockMode);
+        });
+        el.bottomPadSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-pad')) === Number(state.settings.extraBottomPad));
+        });
+        el.wakeLockSwitch.classList.toggle('on', Boolean(state.settings.wakeLockEnabled));
+      }
+
+      function bindEvents() {
+        el.openSettingsBtn.addEventListener('click', function () {
+          syncSettingsUI();
+          updateVoiceDiagUI();
+          openModal(el.settingsModal);
+        });
+        el.openAddModalBtn.addEventListener('click', function () { openAddModal('bulk', null); });
+
+        document.querySelectorAll('[data-close]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const t = document.getElementById(b.getAttribute('data-close'));
+            if (t) closeModal(t);
+          });
+        });
+
+        [el.settingsModal, el.addModal, el.sessionModal, el.importModeModal, el.confirmModal].forEach(function (m) {
+          m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+        });
+
+        el.confirmOkBtn.addEventListener('click', function () {
+          closeModal(el.confirmModal);
+          if (typeof state.pendingConfirmAction === 'function') {
+            state.pendingConfirmAction();
+            state.pendingConfirmAction = null;
+          }
+        });
+
+        // نقرة سريعة على النص الألماني للكشف المؤقت
+        el.germanBox.addEventListener('click', function () {
+          if (state.hideGermanInRecall && state.germanMaskedNow) {
+            state.germanMaskedNow = false;
+            applyMaskUI();
+          }
+        });
+
+        // زر الإتقان على البطاقة الرئيسية
+        el.cardMasterBtn.addEventListener('click', function () {
+          const list = getFilteredPlaylist();
+          if (list[state.currentIndex]) toggleItemMastered(list[state.currentIndex].id);
+        });
+
+        // فلاتر النوع والإتقان
+        el.typeFilterGroup.querySelectorAll('.filter-tab-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (state.isPlaying) pausePlayback();
+            state.typeFilter = b.getAttribute('data-filter');
+            state.currentIndex = 0;
+            el.typeFilterGroup.querySelectorAll('.filter-tab-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+            renderActiveCard();
+            renderPlaylist();
+          });
+        });
+
+        el.hideMasteredBtn.addEventListener('click', function () {
+          if (state.isPlaying) pausePlayback();
+          state.hideMastered = !state.hideMastered;
+          state.currentIndex = 0;
+          el.hideMasteredBtn.classList.toggle('active', state.hideMastered);
+          renderActiveCard();
+          renderPlaylist();
+        });
+
+        // شريط التشغيل
+        el.playPauseBtn.addEventListener('click', function () {
+          if (state.isPlaying) pausePlayback();
+          else startAtIndex(state.currentIndex);
+        });
+
+        el.prevBtn.addEventListener('click', function () {
+          const list = getFilteredPlaylist();
+          if (!list.length) return;
+          const idx = (state.currentIndex - 1 + list.length) % list.length;
+          if (state.isPlaying) startAtIndex(idx);
+          else { state.currentIndex = idx; renderActiveCard(); renderPlaylist(); }
+        });
+
+        el.nextBtn.addEventListener('click', function () {
+          const list = getFilteredPlaylist();
+          if (!list.length) return;
+          const idx = (state.currentIndex + 1) % list.length;
+          if (state.isPlaying) startAtIndex(idx);
+          else { state.currentIndex = idx; renderActiveCard(); renderPlaylist(); }
+        });
+
+        el.modeToggleBtn.addEventListener('click', function () {
+          state.mode = state.mode === 'shadowing' ? 'continuous' : 'shadowing';
+          el.modeToggleBtn.classList.toggle('active-emerald', state.mode === 'shadowing');
+          el.modeShortLabel.textContent = state.mode === 'shadowing' ? 'ترديد' : 'مستمر';
+          syncHeaderSummary();
+          showToast(state.mode === 'shadowing' ? 'وضع التدريب والترديد (Shadowing)' : 'وضع الاستماع المستمر');
+          if (state.isPlaying) startAtIndex(state.currentIndex);
+        });
+
+        el.eyeToggleBtn.addEventListener('click', function () {
+          state.hideGermanInRecall = !state.hideGermanInRecall;
+          el.eyeToggleBtn.classList.toggle('active-amber', state.hideGermanInRecall);
+          el.eyeShortLabel.textContent = state.hideGermanInRecall ? 'مخفي' : 'إظهار';
+          applyMaskUI();
+          showToast(state.hideGermanInRecall ? 'إخفاء الألمانية أثناء التذكّر مفعّل' : 'الألمانية ظاهرة دائماً');
+        });
+
+        // إدارة الحصص
+        el.renameSessionBtn.addEventListener('click', function () {
+          const s = getSessionById(state.activeSessionId);
+          if (s) openSessionModal(s);
+        });
+
+        el.deleteSessionBtn.addEventListener('click', function () {
+          if (state.data.sessions.length <= 1) { showToast('لا يمكن حذف الحصة الأخيرة'); return; }
+          const s = getSessionById(state.activeSessionId);
+          if (!s) return;
+          askConfirm('حذف حصة #' + s.sessionNumber + ' وجميع عناصرها؟', function () {
+            if (state.isPlaying) pausePlayback();
+            state.data.sessions = state.data.sessions.filter(function (x) { return x.id !== s.id; });
+            state.data.items = state.data.items.filter(function (x) { return x.sessionId !== s.id; });
+            state.activeSessionId = 'all';
+            state.currentIndex = 0;
+            saveData();
+            renderAll();
+            showToast('تم حذف الحصة');
+          });
+        });
+
+        el.sessionForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = el.editSessionId.value;
+          const title = el.sessionTitleInput.value.trim();
+          if (editId) {
+            const s = getSessionById(editId);
+            if (s) s.title = title;
+            showToast('تم تعديل اسم الحصة');
+          } else {
+            const nextNum = state.data.sessions.reduce(function (m, s) { return Math.max(m, s.sessionNumber); }, 0) + 1;
+            const ns = { id: 'sess_' + Date.now(), sessionNumber: nextNum, title: title || ('حصة محادثة ' + nextNum), date: new Date().toISOString().slice(0, 10) };
+            state.data.sessions.push(ns);
+            state.activeSessionId = ns.id;
+            state.currentIndex = 0;
+            showToast('تم إنشاء حصة #' + nextNum);
+          }
+          saveData();
+          closeModal(el.sessionModal);
+          renderAll();
+        });
+
+        // نافذة الإضافة (جماعي + فردي)
+        el.addModalTabs.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () { switchAddTab(b.getAttribute('data-tab')); });
+        });
+
+        el.bulkSessionSelect.addEventListener('change', function () {
+          el.bulkNewSessionRow.style.display = el.bulkSessionSelect.value === '__new__' ? 'flex' : 'none';
+        });
+
+        el.bulkTypeSeg.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            bulkTypeMode = b.getAttribute('data-btype');
+            el.bulkTypeSeg.querySelectorAll('.seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+            updateBulkPreview();
+          });
+        });
+
+        el.bulkTextarea.addEventListener('input', updateBulkPreview);
+
+        el.bulkForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const parsed = parseBulkText(el.bulkTextarea.value);
+          if (parsed.length === 0) {
+            showToast('⚠️ لم يتم التعرف على أي سطر صالح (استخدم: العربي | الألماني)');
+            return;
+          }
+          let targetSessId = el.bulkSessionSelect.value;
+          if (targetSessId === '__new__') {
+            const nextNum = state.data.sessions.reduce(function (m, s) { return Math.max(m, s.sessionNumber); }, 0) + 1;
+            const ns = {
+              id: 'sess_' + Date.now(),
+              sessionNumber: nextNum,
+              title: el.bulkNewSessionTitle.value.trim() || ('حصة محادثة ' + nextNum),
+              date: new Date().toISOString().slice(0, 10)
+            };
+            state.data.sessions.push(ns);
+            targetSessId = ns.id;
+          }
+          parsed.forEach(function (p, i) {
+            state.data.items.push({
+              id: 'it_' + Date.now() + '_' + i,
+              sessionId: targetSessId,
+              type: p.type,
+              ar: p.ar,
+              de: p.de,
+              mastered: false
+            });
+          });
+          state.activeSessionId = targetSessId;
+          state.currentIndex = 0;
+          saveData();
+          closeModal(el.addModal);
+          renderAll();
+          showToast('⚡ تم استيراد ' + parsed.length + ' عنصر بنجاح');
+        });
+
+        el.singleTypeSeg.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () { setSingleType(b.getAttribute('data-stype')); });
+        });
+
+        el.singleForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = el.editItemId.value;
+          const sid = el.singleSessionSelect.value;
+          const ar = el.singleArInput.value.trim();
+          const de = el.singleDeInput.value.trim();
+          if (!ar || !de || !sid) return;
+          if (editId) {
+            const it = state.data.items.find(function (x) { return x.id === editId; });
+            if (it) { it.sessionId = sid; it.type = singleTypeMode; it.ar = ar; it.de = de; }
+            showToast('✓ تم تعديل العنصر');
+          } else {
+            state.data.items.push({ id: 'it_' + Date.now(), sessionId: sid, type: singleTypeMode, ar: ar, de: de, mastered: false });
+            showToast('✓ تمت إضافة العنصر');
+          }
+          saveData();
+          closeModal(el.addModal);
+          renderAll();
+        });
+
+        // أحداث الإعدادات
+        el.refreshVoicesBtn.addEventListener('click', function () { refreshVoices(true); showToast('تم تحديث الأصوات'); });
+        el.deVoiceSelect.addEventListener('change', function (e) { state.settings.deVoiceURI = e.target.value; saveSettings(); updateVoiceDiagUI(); });
+        el.arVoiceSelect.addEventListener('change', function (e) { state.settings.arVoiceURI = e.target.value; saveSettings(); });
+        el.visualModeSwitch.addEventListener('click', function () { state.settings.forceVisualMode = !state.settings.forceVisualMode; saveSettings(); updateVoiceDiagUI(); });
+
+        el.testDeVoiceBtn.addEventListener('click', function () {
+          abortRun(); state.isPlaying = false; syncPlayButton();
+          speakGerman('Hallo! Erst letzten Sommer gab es leider sehr viele Waldbrände.', state.settings.normalRate, state.runId);
+          showToast(isVisualModeActive() ? '⏱️ اختبار الوضع البصري' : '🔊 اختبار النطق الألماني...');
+        });
+
+        el.testArVoiceBtn.addEventListener('click', function () {
+          abortRun(); state.isPlaying = false; syncPlayButton();
+          speakArabic('مرحباً، هذا اختبار للنطق العربي.', state.runId);
+        });
+
+        el.repSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.settings.repetitions = Number(b.getAttribute('data-rep'));
+            saveSettings(); syncSettingsUI(); syncHeaderSummary();
+          });
+        });
+
+        el.slowFirstSwitch.addEventListener('click', function () { state.settings.slowFirst = !state.settings.slowFirst; saveSettings(); syncSettingsUI(); });
+        el.slowRateSlider.addEventListener('input', function (e) { state.settings.slowRate = Number(e.target.value); el.slowRateVal.textContent = state.settings.slowRate.toFixed(2) + 'x'; saveSettings(); });
+        el.normalRateSlider.addEventListener('input', function (e) { state.settings.normalRate = Number(e.target.value); el.normalRateVal.textContent = state.settings.normalRate.toFixed(2) + 'x'; saveSettings(); });
+
+        el.pauseMultSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () { state.settings.pauseMultiplier = Number(b.getAttribute('data-mult')); saveSettings(); syncSettingsUI(); });
+        });
+
+        el.recallSlider.addEventListener('input', function (e) { state.settings.recallSeconds = Number(e.target.value); el.recallVal.textContent = state.settings.recallSeconds.toFixed(1) + 's'; saveSettings(); });
+        el.vocabFirstSwitch.addEventListener('click', function () { state.settings.vocabFirst = !state.settings.vocabFirst; saveSettings(); syncSettingsUI(); renderAll(); });
+
+        el.dockModeSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.settings.dockMode = b.getAttribute('data-dock');
+            saveSettings(); syncSettingsUI(); applyLayoutSettings();
+            showToast(state.settings.dockMode === 'inline' ? 'تم دمج الشريط أسفل البطاقة' : 'تم تثبيت الشريط في الأسفل');
+          });
+        });
+
+        el.bottomPadSelector.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.settings.extraBottomPad = Number(b.getAttribute('data-pad'));
+            saveSettings(); syncSettingsUI(); applyLayoutSettings();
+          });
+        });
+
+        el.wakeLockSwitch.addEventListener('click', function () {
+          state.settings.wakeLockEnabled = !state.settings.wakeLockEnabled;
+          saveSettings(); syncSettingsUI();
+          if (!state.settings.wakeLockEnabled) releaseWakeLock();
+          else if (state.isPlaying) requestWakeLock();
+        });
+
+        el.exportJsonBtn.addEventListener('click', exportJsonBackup);
+        el.triggerImportJsonBtn.addEventListener('click', function () { el.importJsonFile.value = ''; el.importJsonFile.click(); });
+        el.importJsonFile.addEventListener('change', function (e) { handleImportJsonFile(e.target.files[0]); });
+        el.importMergeBtn.addEventListener('click', function () { applyImport('merge'); });
+        el.importReplaceBtn.addEventListener('click', function () { applyImport('replace'); });
+        el.copySessionTxtBtn.addEventListener('click', copyTxt);
+        el.downloadSessionTxtBtn.addEventListener('click', downloadTxt);
+
+        // اختصارات لوحة المفاتيح للحاسوب
+        document.addEventListener('keydown', function (e) {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          if (e.key === 'Escape') { closeAllModals(); return; }
+          if (document.querySelector('.modal-backdrop.open')) return;
+
+          if (e.code === 'Space') { e.preventDefault(); el.playPauseBtn.click(); }
+          else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'n') { e.preventDefault(); el.nextBtn.click(); }
+          else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'p') { e.preventDefault(); el.prevBtn.click(); }
+          else if (e.key.toLowerCase() === 'h') { e.preventDefault(); el.eyeToggleBtn.click(); }
+          else if (e.key.toLowerCase() === 'm') { e.preventDefault(); el.cardMasterBtn.click(); }
+          else if (e.key.toLowerCase() === 's') { e.preventDefault(); el.modeToggleBtn.click(); }
+        });
+
+        window.addEventListener('beforeunload', function () { abortRun(); releaseWakeLock(); });
+      }
+
+      /* ======================================================================
+         14. الانطلاق الآمن
+         ====================================================================== */
+      try {
+        loadState();
+        applyLayoutSettings();
+        syncSettingsUI();
+        renderAll();
+        bindEvents();
+        initVoices();
+      } catch (e) {
+        if (el.phasePillText) el.phasePillText.textContent = 'جاهز للتدريب';
+      }
+    })();
+  </script>
+</body>
+</html>
+```
