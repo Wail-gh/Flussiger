@@ -2320,6 +2320,24 @@
         });
       }
 
+            function fixSunLettersForTTS(text) {
+        if (!text) return '';
+        const sun = 'تثدذرزسشصضطظن';
+        const sunNext = '(?=[' + sun + '][َُِ]?ّ)';
+        const boundary = '(^|[\\s،.؟!«»"()\\-:])';
+        const startOrPunct = '(^|[،.؟!«»"()\\-:]\\s*)';
+
+        return text
+          // 1) "لِلـ" وما قبلها مثل "وَلِلـ" + حرف شمسي مشدّد (لِلنُّطْقِ -> لِنُّطْقِ)
+          .replace(new RegExp(boundary + '((?:[وف]َ?)?لِ)ل' + sunNext, 'g'), '$1$2')
+          // 2) الحروف المتصلة (وَ، فَ، بِ، كَ، وَبِ...) + الـ (بِالنِّسْبَةِ -> بِنِّسْبَةِ، وَالنَّارِ -> وَنَّارِ)
+          .replace(new RegExp(boundary + '((?:[وف]َ?)?[بك][َِ]?|[وف]َ?)ال' + sunNext, 'g'), '$1$2')
+          // 3) بداية الجملة أو بعد علامة ترقيم (الابتداء): الذَّنْبُ -> أَذَّنْبُ
+          .replace(new RegExp(startOrPunct + 'ال' + sunNext, 'g'), '$1أَ')
+          // 4) وسط الجملة (الوصل - الصيغة ب): فِي السَّاعَةِ السَّادِسَةِ -> فِي سَّاعَةِ سَّادِسَةِ
+          .replace(new RegExp('([\\u0621-\\u0655]\\s+)ال' + sunNext, 'g'), '$1');
+      }
+
       function speakArabic(text, myRunId) {
         const arVoice = getArVoice();
         if (!arVoice || isVisualModeActive()) {
@@ -2333,7 +2351,8 @@
             setTimer(function () {
               if (myRunId !== state.runId) { resolve(false); return; }
               try {
-                const u = new SpeechSynthesisUtterance(text);
+                const spokenText = fixSunLettersForTTS(text);
+                const u = new SpeechSynthesisUtterance(spokenText);
                 u.voice = arVoice;
                 u.lang = arVoice.lang || 'ar-SA';
                 u.rate = 1.0;
